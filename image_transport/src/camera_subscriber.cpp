@@ -31,10 +31,6 @@
 #include <memory>
 #include <string>
 
-#include "rclcpp/create_timer.hpp"
-#include "rclcpp/logging.hpp"
-#include "rclcpp/timer.hpp"
-
 // TODO(ahcorde): Remove this #ifdef when message_filters remove the
 // deprecations
 #ifdef _WIN32
@@ -68,7 +64,6 @@ struct CameraSubscriber::Impl
   explicit Impl(RequiredInterfaces required_interfaces)
   : logger_(required_interfaces.get_node_logging_interface()->get_logger()),
     sync_(10),
-    unsubscribed_(false),
     image_received_(0), info_received_(0), both_received_(0)
   {
   }
@@ -80,16 +75,18 @@ struct CameraSubscriber::Impl
 
   bool isValid() const
   {
-    return !unsubscribed_;
+    // shutdown() destroys the subscriptions.
+    return info_sub_.getSubscriber() != nullptr;
   }
 
   void shutdown()
   {
-    if (!unsubscribed_) {
-      unsubscribed_ = true;
-      image_sub_.unsubscribe();
-      info_sub_.unsubscribe();
+    // Stop the synchronization check first: it uses the subscriptions.
+    if (check_synced_timer_) {
+      check_synced_timer_->cancel();
     }
+    image_sub_.unsubscribe();
+    info_sub_.unsubscribe();
   }
 
   void checkImagesSynchronized()
@@ -121,11 +118,21 @@ struct CameraSubscriber::Impl
 #endif
   TimeSync sync_;
 
-  bool unsubscribed_;
   // For detecting when the topics aren't synchronized
   std::shared_ptr<rclcpp::TimerBase> check_synced_timer_;
   int image_received_, info_received_, both_received_;
 };
+
+CameraSubscriber::CameraSubscriber(
+  rclcpp::Node * node,
+  const std::string & base_topic,
+  const Callback & callback,
+  const std::string & transport,
+  rmw_qos_profile_t custom_qos)
+: CameraSubscriber(*node, base_topic, callback, transport,
+    rclcpp::QoS(rclcpp::QoSInitialization::from_rmw(custom_qos), custom_qos))
+{
+}
 
 CameraSubscriber::CameraSubscriber(
   RequiredInterfaces required_test_interfaces,
@@ -170,13 +177,13 @@ std::string CameraSubscriber::getTopic() const
 
 std::string CameraSubscriber::getInfoTopic() const
 {
-  if (impl_) {return impl_->info_sub_.getSubscriber()->get_topic_name();}
+  if (impl_ && impl_->isValid()) {return impl_->info_sub_.getTopic();}
   return std::string();
 }
 
 size_t CameraSubscriber::getNumPublishers() const
 {
-  if (impl_) {
+  if (impl_ && impl_->isValid()) {
     return std::max(
       impl_->image_sub_.getSubscriber().getNumPublishers(),
       impl_->info_sub_.getSubscriber()->get_publisher_count());

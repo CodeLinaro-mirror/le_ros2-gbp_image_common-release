@@ -33,7 +33,6 @@
 #include <unistd.h>
 #endif
 
-#include <atomic>
 #include <chrono>
 #include <filesystem>
 #include <memory>
@@ -47,11 +46,7 @@
 #include "sensor_msgs/msg/camera_info.hpp"
 #include "sensor_msgs/distortion_models.hpp"
 
-#include "rclcpp/executors.hpp"
-#include "rclcpp/logging.hpp"
-#include "rclcpp/node.hpp"
-#include "rclcpp/qos.hpp"
-#include "rclcpp/utilities.hpp"
+#include "rclcpp/rclcpp.hpp"
 
 ///////////////////////////////////////////////////////////////
 // global test data
@@ -62,7 +57,6 @@ class CameraInfoManagerTesting : public ::testing::Test
 protected:
   void SetUp()
   {
-    canceled_ = false;
     const ::testing::TestInfo * const test_info =
       ::testing::UnitTest::GetInstance()->current_test_info();
     std::string node_name = "camera_info_manager_test_" + std::string(test_info->name());
@@ -75,22 +69,18 @@ protected:
     node = rclcpp::Node::make_shared(node_name);
     executor = std::make_shared<rclcpp::executors::SingleThreadedExecutor>();
     executor->add_node(node);
-    executor_thread = std::thread([this]() {
-          while (rclcpp::ok() && !canceled_.load()) {
-            executor->spin_once(std::chrono::milliseconds(10));
-          }
-        });
+    executor_thread = std::thread([this]() {executor->spin();});
   }
 
   void TearDown()
   {
-    canceled_ = true;
     executor->cancel();
     if (executor_thread.joinable()) {
       executor_thread.join();
     }
   }
 
+  // Helper to construct CameraInfoManager without deprecated rclcpp::Node* API
   camera_info_manager::CameraInfoManager make_cinfo(
     const std::string & cname = "camera",
     const std::string & url = "",
@@ -113,7 +103,6 @@ protected:
   std::string g_camera_name = "08144361026320a0";
   std::thread executor_thread;
   rclcpp::executors::SingleThreadedExecutor::SharedPtr executor;
-  std::atomic<bool> canceled_;
 };
 
 ///////////////////////////////////////////////////////////////

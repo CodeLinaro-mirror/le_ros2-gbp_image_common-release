@@ -31,6 +31,7 @@
 
 #include "camera_calibration_parsers/parse_ini.hpp"
 
+#include <cassert>
 #include <cctype>
 #include <cmath>
 
@@ -360,13 +361,7 @@ bool readCalibrationIni(
   const std::string & file_name, std::string & camera_name,
   CameraInfo & cam_info)
 {
-  std::ifstream fs(file_name);
-  if (!fs.good()) {
-    RCLCPP_ERROR(
-      kIniLogger, "Unable to open camera calibration file [%s]",
-      file_name.c_str());
-    return false;
-  }
+  std::fstream fs(file_name);
   return readCalibrationIni(fs, camera_name, cam_info);
 }
 

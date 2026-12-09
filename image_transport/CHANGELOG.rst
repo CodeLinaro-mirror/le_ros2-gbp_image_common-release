@@ -2,34 +2,22 @@
 Changelog for package image_transport
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-7.0.5 (2026-10-22)
-------------------
+6.4.11 (2026-12-08)
+-------------------
 
-7.0.4 (2026-09-03)
-------------------
-* Optimize includes (`#430 <https://github.com/ros-perception/image_common/issues/430>`_)
-* Contributors: Alejandro Hernández Cordero
+* Remove the ``unsubscribed_`` flag from ``CameraSubscriber`` and make ``getInfoTopic()`` and ``getNumPublishers()`` safe to call after shutdown (`#479 <https://github.com/ros-perception/image_common/issues/479>`_) (`#481 <https://github.com/ros-perception/image_common/issues/481>`_)
+* Stop the ``CameraSubscriber`` sync check timer on shutdown (`#475 <https://github.com/ros-perception/image_common/issues/475>`_) (`#476 <https://github.com/ros-perception/image_common/issues/476>`_)
+* Contributors: Alejandro Hernández Cordero, Chris Lalancette
 
-7.0.3 (2026-07-17)
-------------------
-* Added rosdoc2 documentation to camera_info_manager_py (`#404 <https://github.com/ros-perception/image_common/issues/404>`_)
-* Compile with cpp20 (`#424 <https://github.com/ros-perception/image_common/issues/424>`_)
-* Added rosdoc2 documentation to camera info manager (`#402 <https://github.com/ros-perception/image_common/issues/402>`_)
-* Contributors: Alejandro Hernández Cordero
+6.4.10 (2026-06-05)
+-------------------
 
-7.0.2 (2026-06-05)
+6.4.9 (2026-05-29)
 ------------------
-* Added rosdoc2 documentation to image_transport (`#401 <https://github.com/ros-perception/image_common/issues/401>`_)
-* Cleanups and removed unused files (`#406 <https://github.com/ros-perception/image_common/issues/406>`_)
-* Contributors: Alejandro Hernández Cordero
+* Added version.h (`#415 <https://github.com/ros-perception/image_common/issues/415>`_) (`#416 <https://github.com/ros-perception/image_common/issues/416>`_)
+* Contributors: mergify[bot]
 
-7.0.1 (2026-05-29)
-------------------
-* Removed deprecated API (`#413 <https://github.com/ros-perception/image_common/issues/413>`_)
-* Added version.h (`#415 <https://github.com/ros-perception/image_common/issues/415>`_)
-* Contributors: Alejandro Hernández Cordero, Martin Pecka
-
-7.0.0 (2026-05-06)
+6.4.8 (2026-04-30)
 ------------------
 * Removed clang warning (`#399 <https://github.com/ros-perception/image_common/issues/399>`_)
 * Contributors: Alejandro Hernández Cordero
